@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AMBO FRESH</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#2E7D32;--gl:#4CAF50;--gd:#1B5E20;
+  --gbg:rgba(46,125,50,.13);--gmid:rgba(46,125,50,.22);
+  --gold:#F9A825;--gol:#FDD835;--gobg:rgba(249,168,37,.1);
+  --red:#E53935;--rbg:rgba(229,57,53,.1);
+  --blue:#1565C0;--bl:#42A5F5;
+  --bg:#070C07;--s1:#0F1510;--s2:#151D15;--s3:#1C261C;--s4:#222E22;
+  --br:rgba(255,255,255,.07);--brg:rgba(46,125,50,.28);
+  --tx:#EDF5ED;--mu:#6B7B6B;--mu2:#3A473A;
+  --r:16px;
+  --nav-h:68px;--top-h:58px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;background:var(--bg)}
+body{
+  font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);
+  height:100%;max-width:430px;margin:0 auto;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 80px rgba(0,0,0,.8);
+}
+h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:10px}
+
+/* ─────────────────────────────── APP SHELL */
+#app{
+  display:flex;flex-direction:column;
+  height:100dvh;height:100vh;
+  overflow:hidden;
+}
+
+/* ─────────────────────────────── STATUS BAR (fake) */
+#statusbar{
+  height:44px;background:var(--s1);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;flex-shrink:0;
+}
+.sb-time{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.sb-icons{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+
+/* ─────────────────────────────── TOP BAR */
+#topbar{
+  height:var(--top-h);background:var(--s1);
+  border-bottom:1px solid var(--br);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;flex-shrink:0;position:relative;
+}
+.tb-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.4px}
+.tb-logo .fresh{color:var(--gl)}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-pill{display:inline-flex;align-items:center;gap:5px;background:var(--gbg);border:1px solid var(--brg);border-radius:100px;padding:5px 10px;font-size:10px;color:var(--gl);font-family:'Syne',sans-serif;font-weight:700}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gl);animation:pulse 1.6s ease-in-out infinite}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:var(--s2);border:1px solid var(--br);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:background .15s}
+.icon-btn:active{background:var(--s3)}
+
+/* ─────────────────────────────── SCREEN AREA */
+#screens{flex:1;overflow:hidden;position:relative}
+.screen{
+  position:absolute;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;
+  transform:translateX(20px);
+  -webkit-overflow-scrolling:touch;
+}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
+
+/* ─────────────────────────────── BOTTOM NAV */
+#bottomnav{
+  height:calc(var(--nav-h) + var(--safe-bottom));
+  background:var(--s1);border-top:1px solid var(--br);
+  display:flex;align-items:flex-start;padding-top:8px;
+  flex-shrink:0;
+  padding-bottom:var(--safe-bottom);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;border:none;background:none;color:var(--mu);
+  font-family:'Syne',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.3px;
+  padding:6px 4px;transition:color .18s;position:relative;
+}
+.nav-item.active{color:var(--gl)}
+.nav-icon{font-size:22px;line-height:1;transition:transform .2s}
+.nav-item.active .nav-icon{transform:scale(1.1)}
+.nav-badge{position:absolute;top:2px;right:calc(50% - 18px);background:var(--red);color:#fff;font-family:'Syne',sans-serif;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:100px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--s1)}
+
+/* ─────────────────────────────── HOME SCREEN */
+.home-header{
+  padding:20px 18px 16px;
+  background:linear-gradient(180deg,var(--s1) 0%,transparent 100%);
+}
+.greeting{font-size:13px;color:var(--mu);margin-bottom:4px}
+.campus-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:2px}
+.tagline{font-size:13px;color:var(--mu);line-height:1.5}
+
+.banner-strip{
+  margin:0 18px 18px;
+  background:var(--gobg);border:1px solid rgba(249,168,37,.3);border-radius:14px;
+  padding:13px 15px;font-size:13px;color:var(--gold);line-height:1.55;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.banner-strip.hide{display:none}
+
+.home-stats{display:flex;gap:10px;padding:0 18px 20px}
+.stat-chip{
+  flex:1;background:var(--s1);border:1px solid var(--br);border-radius:14px;
+  padding:14px 12px;text-align:center;
+}
+.stat-chip .val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;line-height:1;margin-bottom:3px}
+.stat-chip .lbl{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
+.val.g{color:var(--gl)} .val.o{color:var(--gol)} .val.b{color:var(--bl)}
+
+.section-label{
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--mu);
+  padding:0 18px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.see-all{font-size:11px;font-weight:700;color:var(--gl);cursor:pointer;letter-spacing:0;text-transform:none;background:none;border:none;font-family:'Syne',sans-serif}
+
+/* Quick links row */
+.quick-row{display:flex;gap:10px;padding:0 18px 22px;overflow-x:auto;scrollbar-width:none}
+.quick-row::-webkit-scrollbar{display:none}
+.quick-card{
+  flex-shrink:0;width:100px;background:var(--s1);border:1px solid var(--br);border-radius:16px;
+  padding:16px 12px;text-align:center;cursor:pointer;transition:all .18s;
+}
+.quick-card:active{background:var(--s2);transform:scale(.96)}
+.quick-card-icon{font-size:28px;margin-bottom:8px}
+.quick-card-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--tx)}
+
+/* News cards horizontal scroll */
+.news-scroll{display:flex;gap:12px;padding:0 18px 24px;overflow-x:auto;scrollbar-width:none}
+.news-scroll::-webkit-scrollbar{display:none}
+.news-mini{
+  flex-shrink:0;width:230px;background:var(--s1);border:1px solid var(--br);border-radius:16px;
+  padding:16px;cursor:pointer;transition:all .18s;
+}
+.news-mini:active{background:var(--s2)}
+.news-mini-tag{margin-bottom:8px}
+.news-mini-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;line-height:1.35;margin-bottom:6px}
+.news-mini-body{font-size:12px;color:var(--mu);line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ─────────────────────────────── COURSES SCREEN */
+.screen-pad{padding:18px}
+.courses-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px 24px}
+.course-tile{
+  background:var(--s1);border:1px solid var(--br);border-radius:18px;
+  padding:18px 14px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.course-tile:active{transform:scale(.97);background:var(--s2)}
+.course-tile-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.course-tile-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:800;margin-bottom:4px;line-height:1.3}
+.course-tile-meta{font-size:10px;color:var(--mu)}
+
+/* ─────────────────────────────── MATERIALS SCREEN */
+.pill-row{display:flex;gap:8px;padding:0 18px 16px;overflow-x:auto;scrollbar-width:none}
+.pill-row::-webkit-scrollbar{display:none}
+.pill{
+  flex-shrink:0;background:var(--s2);border:1px solid var(--br);border-radius:100px;
+  padding:7px 16px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--mu);
+  cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.pill.active{background:var(--gbg);border-color:var(--brg);color:var(--gl)}
+.pill:active{transform:scale(.96)}
+
+.mat-list{display:flex;flex-direction:column;gap:2px;margin:0 18px;border:1px solid var(--br);border-radius:var(--r);overflow:hidden}
+.mat-row{
+  display:flex;align-items:center;gap:12px;background:var(--s1);
+  padding:14px 16px;transition:background .15s;cursor:pointer;
+}
+.mat-row:not(:last-child){border-bottom:1px solid var(--br)}
+.mat-row:active{background:var(--s2)}
+.mat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.mat-body{flex:1;min-width:0}
+.mat-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat-meta{font-size:11px;color:var(--mu);display:flex;align-items:center;gap:6px}
+
+/* ─────────────────────────────── NEWS SCREEN */
+.news-list{display:flex;flex-direction:column;gap:12px;padding:0 18px 24px}
+.news-card{background:var(--s1);border:1px solid var(--br);border-radius:18px;padding:18px;transition:all .18s;cursor:pointer}
+.news-card:active{background:var(--s2)}
+.news-card-tag{margin-bottom:10px}
+.news-card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:7px;line-height:1.35}
+.news-card-body{font-size:13px;color:var(--mu);line-height:1.65;margin-bottom:10px}
+.news-card-date{font-size:11px;color:var(--mu2);font-family:'JetBrains Mono',monospace}
+
+/* ─────────────────────────────── PREMIUM SCREEN */
+.prem-hero{
+  margin:18px;border-radius:22px;
+  background:linear-gradient(135deg,rgba(249,168,37,.1) 0%,rgba(46,125,50,.08) 100%);
+  border:1px solid rgba(249,168,37,.22);padding:28px 20px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.prem-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(249,168,37,.07) 0%,transparent 70%);pointer-events:none}
+.prem-crown{font-size:44px;display:block;margin-bottom:10px}
+.prem-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px}
+.prem-price-row{display:flex;align-items:baseline;justify-content:center;gap:5px;margin-bottom:6px}
+.prem-price-num{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:var(--gol);line-height:1}
+.prem-price-etb{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--gold)}
+.prem-disc{display:inline-block;background:rgba(249,168,37,.15);border:1px solid rgba(249,168,37,.3);border-radius:100px;padding:3px 12px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--gold);margin-bottom:16px}
+.prem-features{list-style:none;text-align:left;margin:0 auto 20px;display:flex;flex-direction:column;gap:9px}
+.prem-features li{display:flex;align-items:center;gap:9px;font-size:13px}
+.prem-features li::before{content:'✓';color:var(--gl);font-family:'Syne',sans-serif;font-weight:800;font-size:13px;flex-shrink:0}
+
+.payment-block{margin:0 18px 14px;background:var(--s1);border:1px solid var(--br);border-radius:18px;padding:18px}
+.pay-block-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mu);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.cbe-acct{
+  font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500;letter-spacing:2px;
+  color:var(--gl);background:var(--gbg);border:1px solid var(--brg);
+  border-radius:12px;padding:14px;text-align:center;
+  cursor:pointer;transition:all .18s;margin-bottom:6px;user-select:all;
+}
+.cbe-acct:active{background:var(--gmid)}
+.cbe-holder{font-size:12px;color:var(--mu);text-align:center;margin-bottom:3px}
+.copy-hint{font-size:10px;color:var(--mu2);text-align:center;font-family:'JetBrains Mono',monospace}
+.pay-steps{list-style:none;display:flex;flex-direction:column;gap:10px}
+.pay-step{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--mu);line-height:1.55}
+.step-num{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--gbg);border:1px solid var(--brg);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:var(--gl)}
+.tg-btn{
+  display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--br);
+  border-radius:14px;padding:14px;text-decoration:none;color:var(--tx);
+  transition:all .18s;margin-bottom:10px;
+}
+.tg-btn:active{background:var(--s3)}
+.tg-btn-icon{font-size:24px;flex-shrink:0}
+.tg-btn-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.tg-btn-sub{font-size:11px;color:var(--mu)}
+.tg-btn-arrow{margin-left:auto;color:var(--mu);font-size:16px}
+
+/* ─────────────────────────────── PROFILE SCREEN */
+.prof-hero{
+  margin:18px;background:var(--s1);border:1px solid var(--br);border-radius:22px;
+  padding:24px 20px;text-align:center;
+}
+.prof-avatar{
+  width:72px;height:72px;border-radius:50%;background:var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:#fff;
+  margin:0 auto 12px;border:3px solid rgba(76,175,80,.3);
+}
+.prof-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.prof-phone{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--mu);margin-bottom:12px}
+.prof-info-row{display:flex;justify-content:space-around;border-top:1px solid var(--br);padding-top:14px}
+.prof-info-item{text-align:center}
+.prof-info-val{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px}
+.prof-info-lbl{font-size:10px;color:var(--mu);font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+
+/* Login state */
+.login-wrap{padding:40px 18px}
+.login-card{background:var(--s1);border:1px solid var(--br);border-radius:22px;padding:24px}
+.login-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--mu);margin-bottom:22px;line-height:1.6}
+
+/* ─────────────────────────────── BOTTOM SHEET */
+#sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:none;backdrop-filter:blur(4px)}
+#sheet-overlay.open{display:block}
+#bottom-sheet{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
+  width:100%;max-width:430px;
+  background:var(--s1);border-radius:24px 24px 0 0;border:1px solid var(--br);
+  z-index:501;transition:transform .32s cubic-bezier(.32,1,.64,1);
+  max-height:85dvh;overflow-y:auto;
+}
+#bottom-sheet.open{transform:translateX(-50%) translateY(0)}
+.sheet-handle{width:40px;height:4px;background:var(--s3);border-radius:100px;margin:12px auto 18px}
+.sheet-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;padding:0 20px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--br)}
+.sheet-body{padding:16px 20px 32px}
+.sheet-chapter-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--br)}
+.sheet-chapter-row:last-child{border-bottom:none}
+.ch-num{width:32px;height:32px;border-radius:8px;background:var(--gbg);border:1px solid var(--brg);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:var(--gl);flex-shrink:0}
+
+/* ─────────────────────────────── REGISTER */
+.reg-wrap{padding:18px}
+.reg-card{background:var(--s1);border:1px solid var(--br);border-radius:22px;padding:24px}
+.reg-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.reg-sub{font-size:13px;color:var(--mu);margin-bottom:22px;line-height:1.6}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
+.form-input,.form-select{background:var(--s2);border:1px solid var(--br);color:var(--tx);padding:13px 14px;border-radius:12px;font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;width:100%;-webkit-appearance:none}
+.form-input::placeholder{color:var(--mu2)}
+.form-input:focus,.form-select:focus{border-color:rgba(46,125,50,.5);background:var(--s3)}
+.form-select{cursor:pointer}
+
+/* ─────────────────────────────── BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;letter-spacing:.3px}
+.bg{background:var(--gbg);color:var(--gl);border:1px solid var(--brg)}
+.bo{background:var(--gobg);color:var(--gold);border:1px solid rgba(249,168,37,.3)}
+.br2{background:var(--rbg);color:#EF5350;border:1px solid rgba(229,57,53,.3)}
+.bb{background:rgba(21,101,192,.1);color:var(--bl);border:1px solid rgba(21,101,192,.3)}
+.bm{background:var(--s3);color:var(--mu);border:1px solid var(--br)}
+
+/* ─────────────────────────────── BUTTONS */
+.btn{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;padding:14px 20px;border-radius:14px;cursor:pointer;border:none;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:.2px;width:100%}
+.btn-g{background:var(--green);color:#fff}
+.btn-g:active{background:var(--gl)}
+.btn-out{background:transparent;color:var(--tx);border:1px solid var(--br)}
+.btn-out:active{background:var(--s2)}
+.btn-gold{background:rgba(249,168,37,.12);color:var(--gold);border:1px solid rgba(249,168,37,.3)}
+.btn-gold:active{background:rgba(249,168,37,.2)}
+
+/* ─────────────────────────────── ALERT */
+.alert{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;display:flex;align-items:flex-start;gap:9px;border:1px solid;line-height:1.5}
+.a-success{background:var(--gbg);border-color:var(--brg);color:var(--gl)}
+.a-error{background:var(--rbg);border-color:rgba(229,57,53,.3);color:#EF5350}
+.a-info{background:rgba(21,101,192,.08);border-color:rgba(21,101,192,.25);color:#90CAF9}
+
+/* ─────────────────────────────── EMPTY */
+.empty{text-align:center;padding:48px 20px;color:var(--mu)}
+.empty .ico{font-size:42px;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.6}
+
+/* ─────────────────────────────── TOAST */
+#toast{
+  position:fixed;bottom:calc(var(--nav-h) + 16px + var(--safe-bottom));
+  left:50%;transform:translateX(-50%) translateY(12px);
+  background:var(--s3);color:var(--tx);border:1px solid var(--br);border-radius:100px;
+  padding:10px 20px;font-size:13px;font-weight:500;z-index:9999;
+  transition:all .28s;white-space:nowrap;opacity:0;pointer-events:none;
+  font-family:'DM Sans',sans-serif;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─────────────────────────────── FADE/SLIDE ANIMS */
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:slideUp .25s ease}
+
+/* ─────────────────────────────── SECTION spacer */
+.spacer{height:20px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- STATUS BAR -->
+  <div id="statusbar">
+    <div class="sb-time" id="sb-clock">9:41</div>
+    <div class="sb-icons">
+      <span>▲▲▲</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="tb-logo">AMBO <span class="fresh">FRESH</span></div>
+    <div class="tb-right">
+      <div class="tb-pill"><span class="dot"></span>Live</div>
+      <div class="icon-btn" onclick="showScreen('profile')">👤</div>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div id="screens">
+
+    <!-- ═══════════ HOME ═══════════ -->
+    <div class="screen active" id="screen-home">
+      <div class="home-header">
+        <div class="greeting">Welcome to</div>
+        <div class="campus-name" id="h-campus">AMBO FRESH</div>
+        <div class="tagline" id="h-tagline">Your gateway to academic excellence</div>
+      </div>
+      <div class="banner-strip hide" id="h-banner"><span>📢</span><span id="h-banner-text"></span></div>
+      <div class="home-stats">
+        <div class="stat-chip"><div class="val g" id="h-subs">0</div><div class="lbl">Courses</div></div>
+        <div class="stat-chip"><div class="val o" id="h-mats">0</div><div class="lbl">Materials</div></div>
+        <div class="stat-chip"><div class="val b" id="h-news">0</div><div class="lbl">News</div></div>
+      </div>
+      <div class="section-label">Quick Access <button class="see-all" onclick="showScreen('courses')">See All →</button></div>
+      <div class="quick-row" id="h-quick-row"></div>
+      <div class="section-label">Latest News <button class="see-all" onclick="showScreen('news')">See All →</button></div>
+      <div class="news-scroll" id="h-news-scroll"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ═══════════ COURSES ═══════════ -->
+    <div class="screen" id="screen-courses">
+      <div class="screen-pad" style="padding-bottom:8px">
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:2px">Courses</div>
+        <div style="font-size:13px;color:var(--mu)" id="courses-count">Loading…</div>
+      </div>
+      <div class="courses-grid" id="courses-grid"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ═══════════ MATERIALS ═══════════ -->
+    <div class="screen" id="screen-materials">
+      <div class="screen-pad" style="padding-bottom:8px">
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:2px">Materials</div>
+        <div style="font-size:13px;color:var(--mu)">Tap to open link</div>
+      </div>
+      <div class="pill-row" id="mat-pills"></div>
+      <div id="mat-list"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ═══════════ NEWS ═══════════ -->
+    <div class="screen" id="screen-news">
+      <div class="screen-pad" style="padding-bottom:8px">
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:2px">Announcements</div>
+        <div style="font-size:13px;color:var(--mu)" id="news-count">Loading…</div>
+      </div>
+      <div class="news-list" id="news-list"></div>
+    </div>
+
+    <!-- ═══════════ PREMIUM ═══════════ -->
+    <div class="screen" id="screen-premium">
+      <div class="prem-hero">
+        <span class="prem-crown">👑</span>
+        <div class="prem-title">Go Premium</div>
+        <div class="prem-price-row">
+          <span class="prem-price-num" id="p-price">89</span>
+          <span class="prem-price-etb">ETB</span>
+        </div>
+        <div class="prem-disc" id="p-disc" style="display:none"></div>
+        <ul class="prem-features">
+          <li>All premium study materials</li>
+          <li>Past exam papers &amp; model answers</li>
+          <li>Exclusive chapter notes</li>
+          <li>Lifetime access — pay once</li>
+          <li>Priority Telegram support</li>
+        </ul>
+        <button class="btn btn-gold" style="max-width:280px;margin:0 auto" onclick="scrollTo('payment-section')">Pay Now</button>
+      </div>
+      <div id="payment-section">
+        <div class="payment-block">
+          <div class="pay-block-title">💳 CBE Transfer</div>
+          <div class="cbe-acct" id="p-acct" onclick="copyAcct()">1000406065719</div>
+          <div class="cbe-holder">Account: <strong id="p-holder">Giduma Hinsermu</strong></div>
+          <div class="copy-hint">Tap account number to copy</div>
+        </div>
+        <div class="payment-block">
+          <div class="pay-block-title">📋 Steps</div>
+          <ol class="pay-steps">
+            <li class="pay-step"><span class="step-num">1</span><span>Open CBE Birr app or visit a branch.</span></li>
+            <li class="pay-step"><span class="step-num">2</span><span>Transfer exactly <strong id="p-amttext" style="color:var(--gold)">89 ETB</strong> to the account above.</span></li>
+            <li class="pay-step"><span class="step-num">3</span><span>Send screenshot to our Telegram support.</span></li>
+            <li class="pay-step"><span class="step-num">4</span><span>Your account will be upgraded within minutes.</span></li>
+          </ol>
+        </div>
+        <div class="payment-block" id="p-tg-block" style="display:none">
+          <div class="pay-block-title">✈️ Contact Support</div>
+          <a id="p-tg-link" href="#" target="_blank" class="tg-btn">
+            <span class="tg-btn-icon">✈️</span>
+            <div><div class="tg-btn-label" id="p-tg-label">Support</div><div class="tg-btn-sub">Open Telegram</div></div>
+            <span class="tg-btn-arrow">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ═══════════ PROFILE ═══════════ -->
+    <div class="screen" id="screen-profile">
+      <!-- logged out -->
+      <div id="prof-logged-out">
+        <!-- Register -->
+        <div class="reg-wrap">
+          <div class="reg-card">
+            <div class="reg-title">Create Account</div>
+            <div class="reg-sub">Register to access study materials and premium content.</div>
+            <div id="reg-alert" class="alert a-info" style="display:none"><span>ℹ️</span><span id="reg-msg"></span></div>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input class="form-input" id="reg-name" placeholder="e.g. Abebe Bekele">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input class="form-input" id="reg-phone" placeholder="09XXXXXXXX" type="tel" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stream</label>
+              <select class="form-select" id="reg-stream">
+                <option value="pre-eng">Pre-Engineering</option>
+                <option value="nat-sci">Natural Science</option>
+              </select>
+            </div>
+            <button class="btn btn-g" onclick="registerUser()">✅ Create Account</button>
+          </div>
+          <div style="margin-top:16px;text-align:center">
+            <div style="font-size:13px;color:var(--mu);margin-bottom:10px">Already registered?</div>
+            <div class="login-card" style="background:var(--s1);border:1px solid var(--br);border-radius:18px;padding:18px">
+              <div id="login-alert" class="alert a-error" style="display:none"><span>⚠️</span><span id="login-msg"></span></div>
+              <div class="form-group" style="margin-bottom:12px">
+                <label class="form-label">Your Phone Number</label>
+                <input class="form-input" id="login-phone" placeholder="09XXXXXXXX" type="tel" inputmode="numeric">
+              </div>
+              <button class="btn btn-out" onclick="loginUser()">→ Log In</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- logged in -->
+      <div id="prof-logged-in" style="display:none">
+        <div class="prof-hero">
+          <div class="prof-avatar" id="pf-avatar">A</div>
+          <div class="prof-name" id="pf-name">—</div>
+          <div class="prof-phone" id="pf-phone">—</div>
+          <div id="pf-badge" style="margin-bottom:14px"></div>
+          <div class="prof-info-row">
+            <div class="prof-info-item">
+              <div class="prof-info-val" id="pf-stream">—</div>
+              <div class="prof-info-lbl">Stream</div>
+            </div>
+            <div class="prof-info-item">
+              <div class="prof-info-val" id="pf-joined">—</div>
+              <div class="prof-info-lbl">Joined</div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:0 18px;display:flex;flex-direction:column;gap:10px" id="pf-tg-links"></div>
+        <div style="padding:18px">
+          <button class="btn btn-out" onclick="logoutUser()">↩ Log Out</button>
+        </div>
+        <div class="spacer"></div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <button class="nav-item active" id="nav-home" onclick="showScreen('home')">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-item" id="nav-courses" onclick="showScreen('courses')">
+      <span class="nav-icon">📚</span><span>Courses</span>
+    </button>
+    <button class="nav-item" id="nav-materials" onclick="showScreen('materials')">
+      <span class="nav-icon">📄</span><span>Materials</span>
+    </button>
+    <button class="nav-item" id="nav-news" onclick="showScreen('news')">
+      <span class="nav-icon">📰</span><span>News</span>
+      <span class="nav-badge" id="news-badge" style="display:none">!</span>
+    </button>
+    <button class="nav-item" id="nav-premium" onclick="showScreen('premium')">
+      <span class="nav-icon">👑</span><span>Premium</span>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<!-- BOTTOM SHEET -->
+<div id="sheet-overlay" onclick="closeSheet()"></div>
+<div id="bottom-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="sheet-title-text">Detail</div>
+  <div class="sheet-body" id="sheet-body"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+// LS KEYS (identical to admin panel)
+// ════════════════════════════════════════════
+const LS_USERS='amboUsers', LS_SETTINGS='amboSettings',
+      LS_SUBJECTS='amboSubjects', LS_CHAPTERS='amboChapters',
+      LS_MATERIALS='amboMaterials', LS_VIDEOS='amboVideos',
+      LS_EXAMS='amboExams', LS_NEWS='amboNews',
+      LS_TELEGRAM='amboTelegram', LS_TXNS='adminTransactions',
+      LS_SESSION='amboUserSession';
+
+function ls(k,d=[]){try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}
+function sv(k,v){localStorage.setItem(k,JSON.stringify(v))}
+
+const DEFAULT_SUBJECTS=[
+  {id:'cpp',name:'C++ Programming',icon:'💻',color:'rgba(123,31,162,.08)',border:'rgba(123,31,162,.3)'},
+  {id:'math',name:'Applied Mathematics',icon:'📐',color:'rgba(0,188,212,.08)',border:'rgba(0,188,212,.3)'},
+  {id:'physics',name:'Physics',icon:'⚛️',color:'rgba(21,101,192,.08)',border:'rgba(21,101,192,.3)'},
+  {id:'english',name:'English',icon:'📝',color:'rgba(255,87,34,.08)',border:'rgba(255,87,34,.3)'},
+  {id:'emerging',name:'Emerging Technologies',icon:'🤖',color:'rgba(0,188,212,.08)',border:'rgba(0,188,212,.3)'},
+  {id:'civics',name:'Civics & Ethics',icon:'⚖️',color:'rgba(46,125,50,.08)',border:'rgba(46,125,50,.3)'},
+  {id:'anthro',name:'Anthropology',icon:'🌍',color:'rgba(255,87,34,.08)',border:'rgba(255,87,34,.3)'},
+  {id:'entre',name:'Entrepreneurship',icon:'💼',color:'rgba(76,175,80,.08)',border:'rgba(76,175,80,.3)'},
+];
+function getSubs(){const s=ls(LS_SUBJECTS);return s.length?s:DEFAULT_SUBJECTS}
+
+// ════════════════════════════════════════════
+// SESSION
+// ════════════════════════════════════════════
+let _user=null;
+function getSession(){try{return JSON.parse(localStorage.getItem(LS_SESSION))||null}catch{return null}}
+function setSession(u){localStorage.setItem(LS_SESSION,JSON.stringify(u))}
+function clearSession(){localStorage.removeItem(LS_SESSION)}
+
+// ════════════════════════════════════════════
+// STATUS BAR CLOCK
+// ════════════════════════════════════════════
+function updateClock(){const n=new Date();document.getElementById('sb-clock').textContent=n.getHours()+':'+(n.getMinutes()+'').padStart(2,'0')}
+updateClock();setInterval(updateClock,30000);
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+let _cur='home';
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const sc=document.getElementById('screen-'+id);
+  if(sc){sc.classList.add('active');sc.scrollTop=0;}
+  const nb=document.getElementById('nav-'+id);
+  if(nb)nb.classList.add('active');
+  _cur=id;
+  renderScreen(id);
+}
+function renderScreen(id){
+  if(id==='home')renderHome();
+  else if(id==='courses')renderCourses();
+  else if(id==='materials')renderMaterials();
+  else if(id==='news')renderNews();
+  else if(id==='premium')renderPremium();
+  else if(id==='profile')renderProfile();
+}
+
+// ════════════════════════════════════════════
+// HOME
+// ════════════════════════════════════════════
+function renderHome(){
+  const s=ls(LS_SETTINGS,{});
+  const subs=getSubs();
+  const mats=ls(LS_MATERIALS).length+ls(LS_VIDEOS).length+ls(LS_EXAMS).length;
+  const news=ls(LS_NEWS);
+
+  if(s.campusName)document.getElementById('h-campus').textContent=s.campusName;
+  if(s.motivation)document.getElementById('h-tagline').textContent=s.motivation;
+  const bw=document.getElementById('h-banner'),bt=document.getElementById('h-banner-text');
+  if(s.campusBanner){bw.classList.remove('hide');bt.textContent=s.campusBanner;}
+  else bw.classList.add('hide');
+
+  document.getElementById('h-subs').textContent=subs.length;
+  document.getElementById('h-mats').textContent=mats;
+  document.getElementById('h-news').textContent=news.length;
+
+  // Quick row — subject icons
+  const qr=document.getElementById('h-quick-row');
+  qr.innerHTML=subs.slice(0,6).map(s=>`
+    <div class="quick-card" onclick="openCourseSheet('${s.id}')">
+      <div class="quick-card-icon">${s.icon}</div>
+      <div class="quick-card-label">${esc(s.name.split(' ')[0])}</div>
+    </div>`).join('');
+
+  // News mini scroll
+  const ns=document.getElementById('h-news-scroll');
+  const latest=[...news].reverse().slice(0,5);
+  if(!latest.length){ns.innerHTML=`<div style="padding:20px 18px;color:var(--mu);font-size:13px">No announcements yet.</div>`;return;}
+  ns.innerHTML=latest.map(n=>`
+    <div class="news-mini" onclick="showScreen('news')">
+      <div class="news-mini-tag">${tagBadge(n.tag)}</div>
+      <div class="news-mini-title">${esc(n.title||'Untitled')}</div>
+      <div class="news-mini-body">${esc(n.body||'')}</div>
+    </div>`).join('');
+
+  // Update news badge
+  const nb=document.getElementById('news-badge');
+  if(news.length){nb.style.display='';nb.textContent=news.length>9?'9+':news.length;}
+  else nb.style.display='none';
+}
+
+// ════════════════════════════════════════════
+// COURSES
+// ════════════════════════════════════════════
+function renderCourses(){
+  const subs=getSubs();
+  const chapters=ls(LS_CHAPTERS);
+  const el=document.getElementById('courses-grid');
+  document.getElementById('courses-count').textContent=subs.length+' subjects available';
+  if(!subs.length){el.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ico">📚</div><p>No courses added yet.</p></div>';return;}
+  el.innerHTML=subs.map(s=>{
+    const ch=chapters.filter(c=>c.subjectId===s.id).length;
+    const mt=ls(LS_MATERIALS).filter(m=>(m.subjectId||m.subject)===s.id).length;
+    return`<div class="course-tile" onclick="openCourseSheet('${s.id}')">
+      <div class="course-tile-icon" style="background:${s.color};border:1px solid ${s.border}">${s.icon}</div>
+      <div class="course-tile-name">${esc(s.name)}</div>
+      <div class="course-tile-meta">${ch} ch · ${mt} mat</div>
+    </div>`;
+  }).join('');
+}
+
+function openCourseSheet(subjectId){
+  const subs=getSubs();
+  const subj=subs.find(s=>s.id===subjectId)||{};
+  const chapters=ls(LS_CHAPTERS).filter(c=>c.subjectId===subjectId).sort((a,b)=>(a.order||99)-(b.order||99));
+  const mats=[
+    ...ls(LS_MATERIALS).filter(m=>(m.subjectId||m.subject)===subjectId),
+    ...ls(LS_VIDEOS).filter(m=>(m.subjectId||m.subject)===subjectId),
+    ...ls(LS_EXAMS).filter(m=>(m.subjectId||m.subject)===subjectId),
+  ];
+  const session=getSession();
+  const isPrem=session?.premium||false;
+  const iconMap={pdf:'📄',video:'🎬',note:'📝',exam:'🧪'};
+
+  document.getElementById('sheet-title-text').innerHTML=`${subj.icon||'📚'} ${esc(subj.name||subjectId)}`;
+  let body='';
+  if(chapters.length){
+    body+=`<div style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu);margin-bottom:10px">CHAPTERS</div>`;
+    body+=chapters.map(c=>`<div class="sheet-chapter-row"><div class="ch-num">${c.order||'#'}</div><div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700">${esc(c.title||c.name||'Chapter')}</div></div>`).join('');
+    body+='<div style="height:20px"></div>';
+  }
+  if(mats.length){
+    body+=`<div style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu);margin-bottom:12px">MATERIALS</div>`;
+    body+='<div class="mat-list">'+mats.map(m=>{
+      const locked=(m.isPremium||m.premium)&&!isPrem;
+      return`<div class="mat-row" onclick="${locked?`showToast('👑 Premium required')`:`openUrl('${(m.url||'').replace(/'/g,"\\'")}')` }">
+        <div class="mat-icon" style="background:var(--s2)">${iconMap[m.type]||'📄'}</div>
+        <div class="mat-body">
+          <div class="mat-title">${esc(m.title||m.name||'Untitled')}</div>
+          <div class="mat-meta">${(m.isPremium||m.premium)?'<span class="badge bo">👑 PRO</span>':'<span class="badge bg">FREE</span>'}</div>
+        </div>
+        <span style="color:var(--mu);font-size:16px">${locked?'🔒':'→'}</span>
+      </div>`;
+    }).join('')+'</div>';
+  }
+  if(!chapters.length&&!mats.length)body='<div class="empty"><div class="ico">📋</div><p>No content yet.</p></div>';
+  document.getElementById('sheet-body').innerHTML=body;
+  openSheet();
+}
+
+// ════════════════════════════════════════════
+// MATERIALS
+// ════════════════════════════════════════════
+let _matFilter='all';
+function renderMaterials(){
+  const subs=getSubs();
+  const pills=document.getElementById('mat-pills');
+  pills.innerHTML=`<div class="pill${_matFilter==='all'?' active':''}" onclick="setMF('all',this)">All</div>`
+    +subs.map(s=>`<div class="pill${_matFilter===s.id?' active':''}" onclick="setMF('${s.id}',this)">${s.icon} ${esc(s.name.split(' ')[0])}</div>`).join('');
+  renderMatList();
+}
+function setMF(id,el){
+  _matFilter=id;
+  document.querySelectorAll('#mat-pills .pill').forEach(p=>p.classList.remove('active'));
+  if(el)el.classList.add('active');
+  renderMatList();
+}
+function renderMatList(){
+  const all=[...ls(LS_MATERIALS),...ls(LS_VIDEOS),...ls(LS_EXAMS)];
+  const filt=_matFilter==='all'?all:all.filter(m=>(m.subjectId||m.subject)===_matFilter);
+  const el=document.getElementById('mat-list');
+  const session=getSession();
+  const isPrem=session?.premium||false;
+  const iconMap={pdf:'📄',video:'🎬',note:'📝',exam:'🧪'};
+  const subs=getSubs();
+  if(!filt.length){el.innerHTML='<div class="empty"><div class="ico">📄</div><p>No materials yet.</p></div>';return;}
+  el.innerHTML='<div class="mat-list">'+filt.map(m=>{
+    const locked=(m.isPremium||m.premium)&&!isPrem;
+    const sn=subs.find(s=>s.id===(m.subjectId||m.subject))?.name||'';
+    return`<div class="mat-row" onclick="${locked?`showToast('👑 Go Premium to unlock')`:`openUrl('${(m.url||'').replace(/'/g,"\\'")}')` }" style="${locked?'opacity:.65':''}">
+      <div class="mat-icon" style="background:var(--s2)">${iconMap[m.type]||'📄'}</div>
+      <div class="mat-body">
+        <div class="mat-title">${esc(m.title||m.name||'Untitled')}</div>
+        <div class="mat-meta">${sn?`<span>${esc(sn)}</span>`:''} ${(m.isPremium||m.premium)?'<span class="badge bo">👑 PRO</span>':'<span class="badge bg">FREE</span>'}</div>
+      </div>
+      <span style="color:var(--mu);font-size:16px">${locked?'🔒':'→'}</span>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function openUrl(url){if(url)window.open(url,'_blank','noopener');else showToast('⚠️ No link available');}
+
+// ════════════════════════════════════════════
+// NEWS
+// ════════════════════════════════════════════
+function renderNews(){
+  const news=ls(LS_NEWS);
+  document.getElementById('news-count').textContent=news.length+' post'+(news.length!==1?'s':'');
+  const el=document.getElementById('news-list');
+  if(!news.length){el.innerHTML='<div class="empty"><div class="ico">📰</div><p>No announcements yet.</p></div>';return;}
+  el.innerHTML=[...news].reverse().map(n=>`
+    <div class="news-card anim">
+      <div class="news-card-tag">${tagBadge(n.tag)}</div>
+      <div class="news-card-title">${esc(n.title||'Untitled')}</div>
+      <div class="news-card-body">${esc(n.body||'')}</div>
+      <div class="news-card-date">${n.date?new Date(n.date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):''}</div>
+    </div>`).join('');
+  const nb=document.getElementById('news-badge');
+  if(news.length){nb.style.display='';nb.textContent=news.length>9?'9+':news.length;}
+  else nb.style.display='none';
+}
+
+function tagBadge(tag){
+  const map={urgent:'br2 🚨',academic:'bb 📘',event:'bo 🎉',general:'bg 📢'};
+  const cls=map[tag]||'bm 📢';
+  const [c,icon]=cls.split(' ');
+  return`<span class="badge ${c}">${icon} ${(tag||'general').toUpperCase()}</span>`;
+}
+
+// ════════════════════════════════════════════
+// PREMIUM
+// ════════════════════════════════════════════
+function renderPremium(){
+  const s=ls(LS_SETTINGS,{});
+  const tg=ls(LS_TELEGRAM,{});
+  document.getElementById('p-price').textContent=s.price||'89';
+  document.getElementById('p-amttext').textContent=(s.price||'89')+' ETB';
+  const d=document.getElementById('p-disc');
+  if(s.discountLabel){d.textContent=s.discountLabel;d.style.display='inline-block';}else d.style.display='none';
+  if(s.cbeAccount)document.getElementById('p-acct').textContent=s.cbeAccount;
+  if(s.cbeHolder)document.getElementById('p-holder').textContent=s.cbeHolder;
+  const tb=document.getElementById('p-tg-block');
+  if(tg.supportLink){
+    tb.style.display='';
+    document.getElementById('p-tg-link').href=tg.supportLink;
+    document.getElementById('p-tg-label').textContent=tg.supportName||'Support';
+  }else tb.style.display='none';
+}
+
+function copyAcct(){
+  const txt=document.getElementById('p-acct').textContent.trim();
+  navigator.clipboard.writeText(txt).then(()=>showToast('✅ Copied!')).catch(()=>showToast('Account: '+txt));
+}
+
+// ════════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════════
+function renderProfile(){
+  const session=getSession();
+  if(session){
+    // refresh from LS
+    const users=ls(LS_USERS);
+    _user=users.find(u=>u.phone===session.phone)||session;
+    setSession(_user);
+    showLoggedIn(_user);
+  } else {
+    document.getElementById('prof-logged-out').style.display='';
+    document.getElementById('prof-logged-in').style.display='none';
+  }
+}
+function showLoggedIn(u){
+  document.getElementById('prof-logged-out').style.display='none';
+  document.getElementById('prof-logged-in').style.display='';
+  document.getElementById('pf-avatar').textContent=(u.name||'?')[0].toUpperCase();
+  document.getElementById('pf-name').textContent=u.name||'—';
+  document.getElementById('pf-phone').textContent=u.phone||'—';
+  document.getElementById('pf-stream').textContent=u.stream==='pre-eng'?'Pre-Eng':'Nat. Sci.';
+  document.getElementById('pf-joined').textContent=u.joinDate?new Date(u.joinDate).toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'-';
+  const badge=document.getElementById('pf-badge');
+  if(u.premium)badge.innerHTML='<span class="badge bo">👑 Premium</span>';
+  else if(u.pending)badge.innerHTML='<span class="badge bb">⏳ Pending</span>';
+  else badge.innerHTML='<span class="badge bm">Free</span>';
+  // TG links
+  const tg=ls(LS_TELEGRAM,{});
+  let links='';
+  if(tg.supportLink)links+=`<a href="${tg.supportLink}" target="_blank" class="tg-btn"><span class="tg-btn-icon">✈️</span><div><div class="tg-btn-label">${esc(tg.supportName||'Support')}</div><div class="tg-btn-sub">Open Telegram</div></div><span class="tg-btn-arrow">→</span></a>`;
+  if(tg.newsLink)links+=`<a href="${tg.newsLink}" target="_blank" class="tg-btn"><span class="tg-btn-icon">📢</span><div><div class="tg-btn-label">${esc(tg.newsName||'News Channel')}</div><div class="tg-btn-sub">Open Telegram</div></div><span class="tg-btn-arrow">→</span></a>`;
+  document.getElementById('pf-tg-links').innerHTML=links;
+}
+
+function registerUser(){
+  const name=document.getElementById('reg-name').value.trim();
+  const phone=document.getElementById('reg-phone').value.trim();
+  const stream=document.getElementById('reg-stream').value;
+  const showAlert=(msg,t='info')=>{const a=document.getElementById('reg-alert');a.className='alert a-'+t;a.style.display='flex';document.getElementById('reg-msg').textContent=msg};
+  if(!name||!phone){showAlert('Please enter name and phone.','error');return;}
+  if(!/^0[79]\d{8}$/.test(phone)){showAlert('Enter valid phone: 09XXXXXXXX','error');return;}
+  const users=ls(LS_USERS);
+  if(users.find(u=>u.phone===phone)){showAlert('Phone already registered. Log in below.','error');return;}
+  const nu={name,phone,stream,premium:false,pending:false,joinDate:new Date().toISOString()};
+  users.push(nu);sv(LS_USERS,users);setSession(nu);_user=nu;
+  showAlert('✅ Account created! Logging you in…','success');
+  document.getElementById('reg-name').value='';
+  document.getElementById('reg-phone').value='';
+  setTimeout(()=>{showLoggedIn(nu);},1200);
+}
+function loginUser(){
+  const phone=document.getElementById('login-phone').value.trim();
+  const users=ls(LS_USERS);
+  const found=users.find(u=>u.phone===phone);
+  if(!found){const a=document.getElementById('login-alert');a.style.display='flex';document.getElementById('login-msg').textContent='No account found.';return;}
+  setSession(found);_user=found;showLoggedIn(found);
+}
+function logoutUser(){clearSession();_user=null;renderProfile();showToast('👋 Logged out');}
+
+// ════════════════════════════════════════════
+// BOTTOM SHEET
+// ════════════════════════════════════════════
+function openSheet(){
+  document.getElementById('sheet-overlay').classList.add('open');
+  document.getElementById('bottom-sheet').classList.add('open');
+}
+function closeSheet(){
+  document.getElementById('sheet-overlay').classList.remove('open');
+  document.getElementById('bottom-sheet').classList.remove('open');
+}
+
+// swipe down to close sheet
+let _startY=0;
+document.getElementById('bottom-sheet').addEventListener('touchstart',e=>{_startY=e.touches[0].clientY},{passive:true});
+document.getElementById('bottom-sheet').addEventListener('touchend',e=>{if(e.changedTouches[0].clientY-_startY>70)closeSheet();},{passive:true});
+
+// ════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════
+let _tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ════════════════════════════════════════════
+// SCROLL UTIL
+// ════════════════════════════════════════════
+function scrollTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'})}
+
+// ════════════════════════════════════════════
+// ESCAPE HTML
+// ════════════════════════════════════════════
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+
+// ════════════════════════════════════════════
+// LIVE SYNC
+// ════════════════════════════════════════════
+window.addEventListener('storage',e=>{
+  const keys=[LS_USERS,LS_SETTINGS,LS_SUBJECTS,LS_CHAPTERS,LS_MATERIALS,LS_VIDEOS,LS_EXAMS,LS_NEWS,LS_TELEGRAM];
+  if(keys.includes(e.key)){
+    renderScreen(_cur);
+    const session=getSession();
+    if(session){const u=ls(LS_USERS).find(u=>u.phone===session.phone);if(u){setSession(u);_user=u;}}
+    showToast('🔄 Updated by admin');
+  }
+});
+
+let _snap='';
+setInterval(()=>{
+  const snap=JSON.stringify([LS_SETTINGS,LS_SUBJECTS,LS_MATERIALS,LS_NEWS,LS_USERS,LS_TELEGRAM].map(k=>localStorage.getItem(k)));
+  if(snap!==_snap){
+    _snap=snap;
+    renderScreen(_cur);
+    const session=getSession();
+    if(session){
+      const u=ls(LS_USERS).find(u=>u.phone===session.phone);
+      if(u&&JSON.stringify(u)!==JSON.stringify(session)){setSession(u);_user=u;if(_cur==='profile')renderProfile();}
+    }
+  }
+},3000);
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  _snap=JSON.stringify([LS_SETTINGS,LS_SUBJECTS,LS_MATERIALS,LS_NEWS,LS_USERS,LS_TELEGRAM].map(k=>localStorage.getItem(k)));
+  renderHome();
+});
+</script>
+</body>
+</html>
